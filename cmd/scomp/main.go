@@ -55,19 +55,29 @@ const (
 )
 
 func main() {
+	args := os.Args[1:]
+	persist := len(args) > 0 && args[0] == "persist"
+	if persist {
+		args = args[1:]
+	}
+	flag.Usage = func() {
+		fmt.Fprintln(flag.CommandLine.Output(), "Usage: scomp [flags]\n       scomp persist [flags]\n\nCreate or update a systemd user service with persist.")
+		flag.PrintDefaults()
+	}
 	serverURL := flag.String("server", "wss://link.scomp.me/agent", "scomp-server WebSocket URL")
 	modeFlag := flag.String("mode", defaultModeFlag, "session mode: full | readonly | approved-only | fakeshell")
 	hostnameFlag := flag.String("hostname", "", "hostname shown in the apps (default: the OS hostname; review-host in fakeshell mode)")
 	noQR := flag.Bool("no-qr", false, "skip QR code, print URL only")
 	showVersion := flag.Bool("version", false, "print version and exit")
-	flag.Parse()
+	flag.CommandLine.Parse(args)
+	if flag.NArg() != 0 {
+		log.Fatalf("unexpected argument: %s", flag.Arg(0))
+	}
 
 	if *showVersion {
 		fmt.Printf("scomp %s\n", version)
 		os.Exit(0)
 	}
-
-	log.Printf("scomp %s starting", version)
 
 	fake := *modeFlag == "fakeshell"
 	var defaultMode sessions.SessionMode
@@ -81,6 +91,15 @@ func main() {
 			log.Fatal("this scomp build supports only --mode fakeshell")
 		}
 	}
+
+	if persist {
+		if err := persistAgent(*serverURL, *modeFlag, *hostnameFlag); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
+	log.Printf("scomp %s starting", version)
 
 	configDir, err := agentConfigDir()
 	if err != nil {

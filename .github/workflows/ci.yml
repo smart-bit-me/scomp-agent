@@ -26,6 +26,11 @@ jobs:
       - name: test-race (fakeshellonly)
         run: go test -race -tags fakeshellonly ./...
 
+      - name: Check the generated systemd unit
+        env:
+          SCOMP_TEST_SYSTEMD_VERIFY: '1'
+        run: go test ./cmd/scomp -run '^TestPersistUnitSystemdSyntax$' -count=1
+
       - name: verify fakeshellonly build spawns nothing
         run: scripts/verify-fakeshell.sh
 

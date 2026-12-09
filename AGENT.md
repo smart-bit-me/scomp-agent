@@ -78,9 +78,9 @@ Always run `gofmt -w` on touched files and `make test` before committing.
 
 ## Release
 
-Tags `vX.Y.Z` drive GitHub Actions (`release.yml`): it builds the four binaries,
-attests provenance, and publishes them to a GitHub Release. The workflow is gated
-on the `production` environment and uses SHA-pinned actions.
+Tags `vX.Y.Z` start GitHub Actions (`release.yml`). The workflow builds the four
+binaries, records build provenance, and publishes them to a GitHub Release.
+It uses SHA-pinned actions. It does not run tests or use an environment gate.
 
 ## Conventions
 
